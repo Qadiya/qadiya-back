@@ -2,7 +2,7 @@ export const successResponse = (
   res,
   message = "Success",
   data = null,
-  statusCode = 200
+  statusCode = 200,
 ) => {
   return res.status(statusCode).json({
     success: true,
@@ -16,7 +16,7 @@ export const errorResponse = (
   res,
   message = "Something went wrong",
   errors = null,
-  statusCode = 500
+  statusCode = 500,
 ) => {
   return res.status(statusCode).json({
     success: false,
@@ -25,6 +25,3 @@ export const errorResponse = (
     errors,
   });
 };
-
-
-  

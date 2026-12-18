@@ -1,4 +1,4 @@
-export const errorHandler = (err, req, res, next) => {
+export const errorHandler = (err, req, res, _next) => {
   const statusCode = err.statusCode || 500;
 
   res.status(statusCode).json({
@@ -10,14 +10,9 @@ export const errorHandler = (err, req, res, next) => {
 };
 
 const asyncHandler = (fn) => {
-
-    return (req, res, next) => {
-
-        Promise.resolve(fn(req, res, next))
-            .catch(next);
-
-    };
-
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
 };
 
 export default asyncHandler;

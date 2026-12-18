@@ -4,8 +4,10 @@ import globals from "globals";
 
 export default defineConfig([
   {
+    ignores: ["**/node_modules/**", "**/generated/**"],
+  },
+  {
     files: ["**/*.js"],
-    ignores: ["node_modules/**", "generated/**"],
     plugins: { js },
     extends: ["js/recommended"],
     languageOptions: {
@@ -14,7 +16,7 @@ export default defineConfig([
       sourceType: "module",
     },
     rules: {
-      "no-unused-vars": "warn",
+      "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       "no-console": "off",
     },
   },

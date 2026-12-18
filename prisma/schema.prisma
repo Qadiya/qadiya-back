@@ -6,3 +6,54 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+enum UserRole {
+  ADMIN
+  LAWYER
+  CLIENT
+}
+
+enum LawyerVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  userId                String    @id @default(uuid()) @db.Char(36)
+  name                  String
+  email                 String    @unique
+  mobile                String    @unique
+  password              String
+  image                 String?
+  location              String?
+  role                  UserRole
+  isEmailVerified       Boolean   @default(false)
+  isActive              Boolean   @default(true)
+  createdAt             DateTime  @default(now())
+  acceptedPrivacyPolicy Boolean   @default(false)
+  acceptedAt            DateTime?
+  client                Client?
+  lawyer                Lawyer?
+
+  @@index([role, createdAt])
+}
+
+model Client {
+  clientId String @id @default(uuid()) @db.Char(36)
+  userId   String @unique @db.Char(36)
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+}
+
+model Lawyer {
+  lawyerId           String                   @id @default(uuid()) @db.Char(36)
+  userId             String                   @unique @db.Char(36)
+  lawyerCard         String
+  yearsOfExperience  Int                      @default(0)
+  verificationStatus LawyerVerificationStatus @default(PENDING)
+  canPost            Boolean                  @default(false)
+  rating             Float?
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+}
