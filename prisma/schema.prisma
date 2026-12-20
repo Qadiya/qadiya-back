@@ -42,7 +42,7 @@ model User {
 
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
-
+  refreshToken                String?
   client                     Client?
   lawyer                     Lawyer?
 

@@ -1,6 +1,6 @@
 export const OTP = {
   LENGTH: 6,
-  EXPIRES_IN_MINUTES: 5,
+  EXPIRES_IN_MINUTES: 10,
 };
 
 export const roles = {

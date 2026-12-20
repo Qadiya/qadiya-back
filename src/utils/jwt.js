@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import AppError from "./app_error.js";
+import AppError from "../utils/appError.js";
 
 /**
  * Generate Access Token
