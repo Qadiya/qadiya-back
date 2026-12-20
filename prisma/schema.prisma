@@ -20,21 +20,31 @@ enum LawyerVerificationStatus {
 }
 
 model User {
-  userId                String    @id @default(uuid()) @db.Char(36)
-  name                  String
-  email                 String    @unique
-  mobile                String    @unique
-  password              String
-  image                 String?
-  location              String?
-  role                  UserRole
-  isEmailVerified       Boolean   @default(false)
-  isActive              Boolean   @default(true)
-  createdAt             DateTime  @default(now())
-  acceptedPrivacyPolicy Boolean   @default(false)
-  acceptedAt            DateTime?
-  client                Client?
-  lawyer                Lawyer?
+  userId                     String    @id @default(uuid()) @db.Char(36)
+  name                       String
+  email                      String    @unique
+  mobile                     String    @unique
+  password                   String
+  image                      String?
+  location                   String?
+  role                       UserRole
+
+  isEmailVerified            Boolean   @default(false)
+  isActive                   Boolean   @default(true)
+
+  acceptedPrivacyPolicy      Boolean   @default(false)
+
+  otp                        String?   @db.VarChar(6)
+  otpExpiresAt               DateTime?
+
+  resetPasswordOtp           String?   @db.VarChar(6)
+  resetPasswordOtpExpiresAt  DateTime?
+
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  client                     Client?
+  lawyer                     Lawyer?
 
   @@index([role, createdAt])
 }

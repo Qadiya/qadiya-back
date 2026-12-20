@@ -1,5 +1,12 @@
 export const errorHandler = (err, req, res, _next) => {
-  const statusCode = err.statusCode || 500;
+  const statusCode =
+    Number.isInteger(err.statusCode) &&
+    err.statusCode >= 400 &&
+    err.statusCode <= 599
+      ? err.statusCode
+      : 500;
+
+  console.error(err);
 
   res.status(statusCode).json({
     success: false,
