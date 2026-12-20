@@ -6,13 +6,14 @@ import {
   generateOTP,
   generateOTPExpiration,
   sendOTPEmail,
+  resentPasswordOTPEmail,
 } from "../../utils/otp.js";
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
 } from "../../utils/jwt.js";
-
+// register service
 export const RegisterService = async (userData, file) => {
   const existingUser = await prisma.user.findFirst({
     where: {
@@ -106,7 +107,7 @@ export const RegisterService = async (userData, file) => {
     },
   };
 };
-
+// confirm email service
 export const confirmUserEmail = async (email) => {
   const user = await prisma.user.findUnique({
     where: { email },
@@ -135,6 +136,7 @@ export const confirmUserEmail = async (email) => {
     },
   };
 };
+// resend otp service
 export const resendOTPService = async (email) => {
   const user = await prisma.user.findUnique({
     where: { email },
@@ -171,7 +173,6 @@ export const resendOTPService = async (email) => {
 };
 
 // login service
-
 export const loginService = async (email, password) => {
   const user = await prisma.user.findUnique({
     where: { email },
@@ -192,6 +193,10 @@ export const loginService = async (email, password) => {
   }
   const accessToken = generateAccessToken(user);
   const refreshToken = generateRefreshToken(user);
+  await prisma.user.update({
+    where: { userId: user.userId },
+    data: { refreshToken: refreshToken },
+  });
   return {
     accessToken: accessToken,
     refreshToken: refreshToken,
@@ -231,4 +236,133 @@ export const refreshTokenService = async (refreshToken) => {
     }
     throw new ApiError(401, "Invalid or expired refresh token.");
   }
+};
+
+// forget password service
+export const forgetPasswordService = async (email) => {
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+  if (!user.isEmailVerified) {
+    throw new ApiError(403, "Email is not verified");
+  }
+
+  const otp = generateOTP();
+  const otpExpiresAt = generateOTPExpiration();
+
+  await prisma.user.update({
+    where: { email },
+    data: { resetPasswordOtp: otp, resetPasswordOtpExpiresAt: otpExpiresAt },
+  });
+
+  try {
+    await resentPasswordOTPEmail(user.email, user.name, otp);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    throw new ApiError(500, "Failed to send OTP email");
+  }
+
+  return {
+    message: "OTP sent successfully. Please check your email.",
+  };
+};
+
+// verify otp of reset password
+
+export const verifyResetPasswordOTPService = async (email, otp) => {
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+  if (!user.isEmailVerified) {
+    throw new ApiError(403, "Email is not verified");
+  }
+
+  if (!user.resetPasswordOtp || !user.resetPasswordOtpExpiresAt) {
+    throw new ApiError(
+      400,
+      "No OTP found for this user. Please request a new one.",
+    );
+  }
+
+  if (user.resetPasswordOtp !== otp) {
+    throw new ApiError(400, "Invalid OTP");
+  }
+
+  const isOTPExpired = new Date() > user.resetPasswordOtpExpiresAt;
+
+  if (isOTPExpired) {
+    throw new ApiError(400, "OTP has expired");
+  }
+
+  return {
+    message: "OTP verified successfully. You can now reset your password.",
+  };
+};
+// reset password service
+export const resetPasswordService = async (
+  email,
+  newPassword,
+  confirmPassword,
+) => {
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+  if (newPassword !== confirmPassword) {
+    throw new ApiError(400, "Passwords do not match");
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+  await prisma.user.update({
+    where: { email },
+    data: {
+      password: hashedPassword,
+      resetPasswordOtp: null,
+      resetPasswordOtpExpiresAt: null,
+    },
+  });
+};
+
+// logout service
+export const logoutService = async (userId) => {
+  const user = await prisma.user.findUnique({
+    where: { userId },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+  await prisma.user.update({
+    where: { userId },
+    data: { refreshToken: null },
+  });
+
+  return {
+    message: "Logout successful",
+  };
+};
+
+// check token service
+
+export const checkTokenService = async (user) => {
+  return {
+    valid: true,
+    user_id: user.user_id,
+    email: user.email,
+    role: user.role,
+  };
 };

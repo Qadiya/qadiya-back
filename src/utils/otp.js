@@ -1,7 +1,10 @@
 import otpGenerator from "otp-generator";
 import { OTP } from "../constants/constants.js";
 import transporter from "../config/email.js";
-import { verifyEmailTemplate } from "../views/email_template.js";
+import {
+  verifyEmailTemplate,
+  resetPasswordTemplate,
+} from "../views/email_template.js";
 
 export const generateOTP = () => {
   return otpGenerator.generate(OTP.LENGTH, {
@@ -36,7 +39,25 @@ export const sendOTPEmail = async (email, name, otp) => {
       {
         filename: "logo.png",
         path: "./src/assets/logo.png",
-        cid: "logo",
+        cid: "Qadiya",
+      },
+    ],
+  });
+};
+
+export const resentPasswordOTPEmail = async (email, name, otp) => {
+  await transporter.sendMail({
+    from: process.env.MAIL_FROM || process.env.MAIL_USER,
+    to: email,
+    subject: "Qadiya - Reset Password OTP",
+
+    html: resetPasswordTemplate(name, otp),
+
+    attachments: [
+      {
+        filename: "logo.png",
+        path: "./src/assets/logo.png",
+        cid: "Qadiya",
       },
     ],
   });

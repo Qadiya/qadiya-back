@@ -74,3 +74,50 @@ export const validateLogin = [
 
   body("password").notEmpty().withMessage("Password is required"),
 ];
+
+export const validateForgotPassword = [
+  body("email")
+    .isEmail()
+    .notEmpty()
+    .withMessage("email is required")
+    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+    .withMessage("Invalid email format"),
+];
+
+export const validateOtpResetPassword = [
+  body("email")
+    .isEmail()
+    .notEmpty()
+    .withMessage("email is required")
+    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+    .withMessage("Invalid email format"),
+
+  body("otp")
+    .isLength({ min: 6, max: 6 })
+    .withMessage("OTP must be 6 digits")
+    .isNumeric()
+    .withMessage("OTP must be numeric"),
+];
+
+export const validateResetPassword = [
+  body("email")
+    .isEmail()
+    .notEmpty()
+    .withMessage("email is required")
+    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+    .withMessage("Invalid email format"),
+
+  body("newPassword")
+    .matches(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+    )
+    .withMessage(
+      "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
+    )
+    .isLength({ min: 8 })
+    .withMessage("Password must contain at least 8 characters"),
+
+  body("confirmPassword")
+    .custom((value, { req }) => value === req.body.newPassword)
+    .withMessage("Passwords do not match"),
+];
