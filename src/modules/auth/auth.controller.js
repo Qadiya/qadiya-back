@@ -23,8 +23,8 @@ export const RegisterController = async (req, res, next) => {
 
 export const ConfirmEmailController = async (req, res, next) => {
   try {
-    const { email } = req.body;
-    const user = await confirmUserEmail(email);
+    const { email, otp } = req.body;
+    const user = await confirmUserEmail(email, otp);
     return successResponse(res, "Email confirmed successfully", user, 200);
   } catch (error) {
     next(error);

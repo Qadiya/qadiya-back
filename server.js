@@ -1,8 +1,10 @@
 import "dotenv/config";
 import app from "./app.js";
+import dotenv from "dotenv";
+import prisma from "./src/config/prisma.js";
+dotenv.config();
 
-import prisma from "./src/config/db.js";
-
+// connection
 try {
   await prisma.$connect();
   console.log("Database Connected Successfully");
