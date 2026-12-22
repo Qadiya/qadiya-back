@@ -1,36 +1,36 @@
-// import swaggerJsdoc from "swagger-jsdoc";
+import swaggerJsdoc from "swagger-jsdoc";
 
-// const options = {
-//   definition: {
-//     openapi: "3.0.0",
+const options = {
+  definition: {
+    openapi: "3.0.0",
 
-//     info: {
-//       title: "Qadiya API",
-//       version: "1.0.0",
-//       description: "API Documentation for Qadiya Legal Platform",
-//     },
+    info: {
+      title: "Qadiya API",
+      version: "1.0.0",
+      description: "API Documentation for Qadiya Legal Platform",
+    },
 
-//     servers: [
-//       {
-//         url: "http://localhost:3000",
-//         description: "Local Development Server",
-//       },
-//     ],
+    servers: [
+      {
+        url: "http://localhost:3000",
+        description: "Local Development Server",
+      },
+    ],
 
-//     components: {
-//       securitySchemes: {
-//         bearerAuth: {
-//           type: "http",
-//           scheme: "bearer",
-//           bearerFormat: "JWT",
-//         },
-//       },
-//     },
-//   },
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+        },
+      },
+    },
+  },
 
-//   apis: ["./src/routes/**/*.js"],
-// };
+  apis: ["./src/**/*.js"],
+};
 
-// const swaggerSpec = swaggerJsdoc(options);
+const swaggerSpec = swaggerJsdoc(options);
 
-// export default swaggerSpec;
+export default swaggerSpec;

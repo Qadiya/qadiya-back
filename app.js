@@ -7,6 +7,8 @@ import compression from "compression";
 import notFound from "./src/middlewares/notFound.js";
 import { errorHandler } from "./src/middlewares/error_middelware.js";
 import authRoutes from "./src/modules/auth/auth.routes.js";
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./src/config/swagger.js";
 const app = express();
 
 // Security Middlewares
@@ -24,19 +26,16 @@ app.use(logger);
 
 app.use("/api/auth", authRoutes);
 
-// Health Check
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get("/api-docs.json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.send(swaggerSpec);
+});
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Welcome to the Qadiya API",
-    health: "/health",
-  });
-});
-
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Qadiya API is healthy",
   });
 });
 

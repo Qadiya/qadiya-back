@@ -32,8 +32,8 @@ const mailLayout = (title, content) => {
       ">
 
         <img
-          src="cid:logo"
-          alt="Qadiya Logo"
+          src="../assets/logo.png"
+          alt="Qadiya "
           width="110"
           style="display:block;margin:0 auto 15px;"
         />

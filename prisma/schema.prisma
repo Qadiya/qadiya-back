@@ -1,10 +1,10 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "mysql"
+   url      = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -42,7 +42,7 @@ model User {
 
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
-  refreshToken                String?
+  refreshToken                String?   @db.Text
   client                     Client?
   lawyer                     Lawyer?
 
