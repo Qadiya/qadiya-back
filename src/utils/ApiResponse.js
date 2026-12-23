@@ -4,10 +4,12 @@ export const successResponse = (
   data = null,
   statusCode = 200,
 ) => {
+  const translate = res.locals.translate || ((value) => value);
+
   return res.status(statusCode).json({
     success: true,
     statusCode,
-    message,
+    message: translate(message),
     data,
   });
 };
@@ -18,10 +20,12 @@ export const errorResponse = (
   errors = null,
   statusCode = 500,
 ) => {
+  const translate = res.locals.translate || ((value) => value);
+
   return res.status(statusCode).json({
     success: false,
     statusCode,
-    message,
+    message: translate(message),
     errors,
   });
 };

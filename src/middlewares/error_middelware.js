@@ -1,3 +1,9 @@
+import {
+  genericArabicError,
+  translateErrorDetails,
+  translateMessage,
+} from "../utils/translate.js";
+
 export const errorHandler = (err, req, res, _next) => {
   const statusCode =
     Number.isInteger(err.statusCode) &&
@@ -8,11 +14,19 @@ export const errorHandler = (err, req, res, _next) => {
 
   console.error(err);
 
+  const language = res.locals.language || "ar";
+  const message =
+    err.message ||
+    (language === "en" ? "Internal Server Error" : genericArabicError);
+
   res.status(statusCode).json({
     success: false,
     statusCode,
-    message: err.message || "Internal Server Error",
-    errors: err.errors || null,
+    message:
+      language === "en"
+        ? message
+        : translateMessage(message, language, genericArabicError),
+    errors: translateErrorDetails(err.errors || null, language),
   });
 };
 

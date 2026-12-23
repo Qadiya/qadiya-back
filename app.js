@@ -9,7 +9,10 @@ import { errorHandler } from "./src/middlewares/error_middelware.js";
 import authRoutes from "./src/modules/auth/auth.routes.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./src/config/swagger.js";
+import { languageMiddleware } from "./src/utils/translate.js";
 const app = express();
+
+app.use(languageMiddleware);
 
 // Security Middlewares
 app.use(
@@ -47,7 +50,7 @@ app.get("/api-docs.json", (req, res) => {
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "Welcome to the Qadiya API",
+    message: res.locals.translate("Welcome to the Qadiya API"),
   });
 });
 
