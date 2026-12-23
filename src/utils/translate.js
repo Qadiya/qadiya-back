@@ -35,6 +35,8 @@ const arabicMessages = {
   "Authentication required.": "المصادقة مطلوبة",
   "Invalid or expired token.": "الرمز غير صالح أو منتهي الصلاحية",
   "Name must be at least 3 characters": "يجب ألا يقل الاسم عن 3 أحرف",
+  "Name must contain at least three parts":
+    "يجب أن يتكون الاسم من ثلاثة أجزاء على الأقل",
   "Invalid email format": "صيغة البريد الإلكتروني غير صحيحة",
   "Invalid Egyptian phone number": "رقم الهاتف المصري غير صحيح",
   "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character":

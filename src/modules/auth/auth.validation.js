@@ -3,13 +3,22 @@ import { body } from "express-validator";
 export const validateRegister = [
   body("name")
     .trim()
-    .isLength({ min: 3 })
-    .withMessage("Name must be at least 3 characters"),
+    .customSanitizer((value) => value.replace(/\s+/g, " "))
+    .custom((value) => {
+      const nameParts = value.split(" ").filter(Boolean);
+
+      if (nameParts.length < 3) {
+        return false;
+      }
+
+      return nameParts.every((part) =>
+        /^[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*$/u.test(part),
+      );
+    })
+    .withMessage("Name must contain at least three parts"),
 
   body("email")
     .isEmail()
-    .withMessage("Invalid email format")
-    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     .withMessage("Invalid email format"),
 
   body("mobile")
@@ -23,6 +32,7 @@ export const validateRegister = [
     .withMessage(
       "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
     )
+    .bail()
     .isLength({ min: 8 })
     .withMessage("Password must contain at least 8 characters"),
 
@@ -35,13 +45,10 @@ export const validateRegister = [
     .withMessage("Role must be lawyer or client"),
 
   body("acceptPrivacyPolicy")
-    .isBoolean()
-    .withMessage("Privacy policy must be boolean")
     .toBoolean()
-    .custom((value) => value === true || value === "true")
+    .custom((value) => value === true)
     .withMessage("You must accept the privacy policy"),
 ];
-
 export const validateConfirmEmail = [
   body("email")
     .isEmail()

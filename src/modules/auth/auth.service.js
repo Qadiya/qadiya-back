@@ -85,6 +85,10 @@ export const confirmUserEmail = async (email, otp) => {
   if (!user) {
     throw new ApiError(404, "User not found");
   }
+  if (user.isEmailVerified) {
+    throw new ApiError(400, "Email is already verified");
+  }
+
   if (!user.otp || !user.otpExpiresAt) {
     throw new ApiError(
       400,
@@ -101,10 +105,6 @@ export const confirmUserEmail = async (email, otp) => {
 
   if (isOTPExpired) {
     throw new ApiError(400, "OTP has expired");
-  }
-
-  if (user.isEmailVerified) {
-    throw new ApiError(400, "Email is already verified");
   }
 
   await prisma.user.update({

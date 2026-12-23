@@ -34,10 +34,10 @@ model User {
 
   acceptedPrivacyPolicy Boolean @default(false)
 
-  otp          String?   @db.VarChar(6)
+  otp          String?   @db.VarChar(255)
   otpExpiresAt DateTime?
 
-  resetPasswordOtp          String?   @db.VarChar(6)
+  resetPasswordOtp          String?   @db.VarChar(255)
   resetPasswordOtpExpiresAt DateTime?
 
   createdAt    DateTime @default(now())
