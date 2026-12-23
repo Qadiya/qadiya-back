@@ -31,6 +31,9 @@ app.use(compression());
 // Logger Middleware
 app.use(logger);
 
+// api Routes
+app.use("/api/auth", authRoutes);
+
 // swagger
 app.use(
   "/api-docs",
@@ -45,9 +48,6 @@ app.get("/api-docs.json", (req, res) => {
   res.setHeader("Content-Type", "application/json");
   res.send(swaggerSpec);
 });
-
-// api Routes
-app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({
