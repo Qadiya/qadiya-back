@@ -20,7 +20,7 @@ const options = {
         description: "Local Development Server",
       },
       {
-        url: process.env.BASE_URL,
+        url: "https://qadiya-qadiya-back-v5os.vercel.app",
         description: "Production Server",
       },
     ],
