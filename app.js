@@ -31,8 +31,7 @@ app.use(compression());
 // Logger Middleware
 app.use(logger);
 
-app.use("/api/auth", authRoutes);
-
+// swagger
 app.use(
   "/api-docs",
   swaggerUi.serve,
@@ -47,6 +46,9 @@ app.get("/api-docs.json", (req, res) => {
   res.send(swaggerSpec);
 });
 
+// api Routes
+app.use("/api/auth", authRoutes);
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -55,7 +57,6 @@ app.get("/", (req, res) => {
 });
 
 // Error Handling
-
 app.use(notFound);
 app.use(errorHandler);
 
