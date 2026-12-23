@@ -30,14 +30,6 @@ const mailLayout = (title, content) => {
         text-align:center;
         border-bottom:4px solid #D6B76C;
       ">
-
-        <img
-          src="../assets/logo.png"
-          alt="Qadiya "
-          width="110"
-          style="display:block;margin:0 auto 15px;"
-        />
-
         <h1 style="
           color:#FFFFFF;
           margin:0;
