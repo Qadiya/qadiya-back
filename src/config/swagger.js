@@ -1,4 +1,8 @@
 import swaggerJsdoc from "swagger-jsdoc";
+import path from "path";
+import { fileURLToPath } from "url";
+const __filename = fileURLToPath(import.meta.url);
+path.dirname(__filename);
 
 const options = {
   definition: {
@@ -15,6 +19,10 @@ const options = {
         url: "http://localhost:3000",
         description: "Local Development Server",
       },
+      {
+        url: process.env.BASE_URL,
+        description: "Production Server",
+      },
     ],
 
     components: {
@@ -28,7 +36,7 @@ const options = {
     },
   },
 
-  apis: ["./src/**/*.js"],
+  apis: [path.join(process.cwd(), "src/**/*.js")],
 };
 
 const swaggerSpec = swaggerJsdoc(options);
