@@ -44,9 +44,8 @@ const mailLayout = (title, content) => {
           margin:8px 0 0;
           font-size:14px;
         ">
-          Your Trusted Legal Assistant
+          مساعدك القانوني الموثوق
         </p>
-
       </div>
 
       <!-- Content -->
@@ -82,7 +81,7 @@ const mailLayout = (title, content) => {
           font-weight:bold;
           margin:0 0 8px;
         ">
-          Qadiya - قضية
+          قضية - Qadiya
         </p>
 
         <p style="
@@ -90,7 +89,7 @@ const mailLayout = (title, content) => {
           font-size:12px;
           margin:0;
         ">
-          Your Legal Journey, Simplified.
+          رحلتك القانونية أصبحت أسهل.
         </p>
 
         <p style="
@@ -98,7 +97,7 @@ const mailLayout = (title, content) => {
           font-size:11px;
           margin:12px 0 0;
         ">
-          © ${new Date().getFullYear()} Qadiya. All Rights Reserved.
+          © ${new Date().getFullYear()} قضية. جميع الحقوق محفوظة.
         </p>
 
       </div>
@@ -116,7 +115,7 @@ export const verifyEmailTemplate = (name, otp) => {
 
     `
       <h3 style="color:#172D50;font-size:19px;">
-        أهلاً ${name} 
+        أهلاً ${name}
       </h3>
 
       <p style="
@@ -135,7 +134,7 @@ export const verifyEmailTemplate = (name, otp) => {
         line-height:1.8;
       ">
         لإكمال عملية التسجيل وتأكيد بريدك الإلكتروني،
-        يرجى استخدام كود التحقق التالي:
+        يرجى استخدام رمز التحقق التالي:
       </p>
 
       <div style="
@@ -151,7 +150,7 @@ export const verifyEmailTemplate = (name, otp) => {
           font-size:13px;
           margin:0 0 12px;
         ">
-          Your Verification Code
+          رمز تأكيد البريد الإلكتروني
         </p>
 
         <div style="
@@ -166,42 +165,99 @@ export const verifyEmailTemplate = (name, otp) => {
 
       </div>
 
+      <p style="
+        color:#777;
+        font-size:13px;
+        line-height:1.8;
+      ">
+        يرجى عدم مشاركة هذا الرمز مع أي شخص آخر.
+      </p>
     `,
   );
 };
 
+
+// Reset Password
 export const resetPasswordTemplate = (name, otp) => {
   return mailLayout(
-    "Reset Your Password",
+    "إعادة تعيين كلمة المرور",
 
     `
-      <h2>Hello ${name} </h2>
+      <h3 style="
+        color:#172D50;
+        font-size:19px;
+      ">
+        أهلاً ${name}
+      </h3>
 
-      <p>
-        We received a request to reset the password for your
-        <strong>Qadiya</strong> account.
+      <p style="
+        color:#555;
+        font-size:15px;
+        line-height:1.9;
+      ">
+        تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك
+        على منصة <strong>قضية Qadiya</strong>.
       </p>
 
-      <p>
-        Use the following OTP to reset your password:
+      <p style="
+        color:#555;
+        font-size:15px;
+        line-height:1.8;
+      ">
+        لإعادة تعيين كلمة المرور، يرجى استخدام رمز التحقق التالي:
       </p>
 
-      <div class="otp">
-        ${otp}
+      <div style="
+        background:#F7F5EF;
+        border:2px solid #D6B76C;
+        border-radius:10px;
+        padding:20px;
+        margin:25px 0;
+      ">
+
+        <p style="
+          color:#172D50;
+          font-size:13px;
+          margin:0 0 12px;
+        ">
+          رمز إعادة تعيين كلمة المرور
+        </p>
+
+        <div style="
+          color:#172D50;
+          font-size:34px;
+          font-weight:bold;
+          letter-spacing:9px;
+          direction:ltr;
+        ">
+          ${otp}
+        </div>
+
       </div>
 
-      <p>
-        This code will expire in
-        <strong>10 minutes</strong>.
+      <p style="
+        color:#555;
+        font-size:14px;
+        line-height:1.8;
+      ">
+        تنتهي صلاحية هذا الرمز خلال
+        <strong>10 دقائق</strong>.
       </p>
 
-      <p>
-        If you didn't request a password reset, you can safely
-        ignore this email. Your password will remain unchanged.
+      <p style="
+        color:#777;
+        font-size:13px;
+        line-height:1.8;
+      ">
+        إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة
+        بأمان، وستظل كلمة المرور الحالية كما هي.
       </p>
 
-      <p>
-        Thank you for using <strong>Qadiya</strong>.
+      <p style="
+        color:#555;
+        font-size:14px;
+      ">
+        شكراً لاستخدامك منصة <strong>قضية Qadiya</strong>.
       </p>
     `,
   );

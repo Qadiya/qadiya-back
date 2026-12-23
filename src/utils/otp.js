@@ -1,13 +1,16 @@
 import otpGenerator from "otp-generator";
+import bcrypt from "bcryptjs";
 import { OTP } from "../constants/constants.js";
 
-export const generateOTP = () => {
-  return otpGenerator.generate(OTP.LENGTH, {
+export const generateOTP = async () => {
+  const otp = otpGenerator.generate(OTP.LENGTH, {
     upperCaseAlphabets: false,
     lowerCaseAlphabets: false,
     specialChars: false,
     digits: true,
   });
+
+  return await bcrypt.hash(otp, 10);
 };
 
 export const generateOTPExpiration = () => {

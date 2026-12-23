@@ -20,7 +20,6 @@ import {
   validateResetPassword,
   validateOtpResetPassword,
 } from "./auth.validation.js";
-import upload from "../../middlewares/upload.middleware.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import { authenticate } from "../../middlewares/authenticate.middleware.js";
 const router = Router();
@@ -35,7 +34,7 @@ const router = Router();
  *     requestBody:
  *       required: true
  *       content:
- *         multipart/form-data:
+ *         application/json:
  *           schema:
  *             type: object
  *             required:
@@ -46,7 +45,6 @@ const router = Router();
  *               - confirmPassword
  *               - role
  *               - acceptPrivacyPolicy
- *               - lawyerCard
  *             properties:
  *               name:
  *                 type: string
@@ -73,9 +71,6 @@ const router = Router();
  *               acceptPrivacyPolicy:
  *                 type: boolean
  *                 example: true
- *               lawyerCard:
- *                 type: string
- *                 format: binary
  *     responses:
  *       201:
  *         description: User registered successfully
@@ -84,7 +79,6 @@ const router = Router();
  */
 router.post(
   "/register",
-  upload.single("lawyerCard"),
   validateRegister,
   validate,
   RegisterController,

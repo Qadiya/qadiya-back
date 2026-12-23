@@ -1,8 +1,12 @@
 import bcrypt from "bcryptjs";
 import prisma from "../../config/prisma.js";
-import cloudinary from "../../utils/cloudinary.js";
 import ApiError from "../../utils/appError.js";
-import { generateOTP, generateOTPExpiration } from "../../utils/otp.js";
+import {
+  generateOTP,
+  generateOTPExpiration,
+  hashOTP,
+  verifyOTP,
+} from "../../utils/otp.js";
 import { sendOTPEmail, resentPasswordOTPEmail } from "../../utils/email.js";
 import {
   generateAccessToken,
@@ -10,7 +14,7 @@ import {
   verifyRefreshToken,
 } from "../../utils/jwt.js";
 // register service
-export const RegisterService = async (userData, file) => {
+export const RegisterService = async (userData) => {
   const existingUser = await prisma.user.findFirst({
     where: {
       OR: [{ email: userData.email }, { mobile: userData.mobile }],
@@ -23,23 +27,9 @@ export const RegisterService = async (userData, file) => {
 
   const role = userData.role.toUpperCase();
 
-  let lawyerCard;
-
-  if (role === "LAWYER") {
-    if (!file) {
-      throw new ApiError(400, "Lawyer card image is required");
-    }
-
-    const uploadedImage = await cloudinary.uploader.upload(
-      `data:${file.mimetype};base64,${file.buffer.toString("base64")}`,
-      { folder: "lawyerCard_images" },
-    );
-
-    lawyerCard = uploadedImage.secure_url;
-  }
-
   const password = await bcrypt.hash(userData.password, 12);
   const otp = generateOTP();
+  const hashedOTP = await hashOTP(otp);
 
   const otpExpiresAt = generateOTPExpiration();
 
@@ -52,27 +42,11 @@ export const RegisterService = async (userData, file) => {
       role,
 
       acceptedPrivacyPolicy: userData.acceptPrivacyPolicy,
-      otp,
+      otp: hashedOTP,
       otpExpiresAt,
       isEmailVerified: false,
       isActive: true,
 
-      ...(role === "LAWYER"
-        ? {
-            lawyer: {
-              create: { lawyerCard },
-            },
-          }
-        : {
-            client: {
-              create: {},
-            },
-          }),
-    },
-
-    include: {
-      client: true,
-      lawyer: true,
     },
   });
 
@@ -118,7 +92,9 @@ export const confirmUserEmail = async (email, otp) => {
     );
   }
 
-  if (user.otp !== otp) {
+  const isOTPValid = await verifyOTP(otp, user.otp);
+
+  if (!isOTPValid) {
     throw new ApiError(400, "Invalid OTP");
   }
   const isOTPExpired = new Date() > user.otpExpiresAt;
@@ -133,7 +109,7 @@ export const confirmUserEmail = async (email, otp) => {
 
   await prisma.user.update({
     where: { email },
-    data: { isEmailVerified: true, otp },
+    data: { isEmailVerified: true, otp: null, otpExpiresAt: null },
   });
 
   return {
@@ -161,11 +137,12 @@ export const resendOTPService = async (email) => {
   }
 
   const otp = generateOTP();
+  const hashedOTP = await hashOTP(otp);
   const otpExpiresAt = generateOTPExpiration();
 
   await prisma.user.update({
     where: { email },
-    data: { otp, otpExpiresAt },
+    data: { otp: hashedOTP, otpExpiresAt },
   });
 
   try {
@@ -258,11 +235,15 @@ export const forgetPasswordService = async (email) => {
   }
 
   const otp = generateOTP();
+  const hashedOTP = await hashOTP(otp);
   const otpExpiresAt = generateOTPExpiration();
 
   await prisma.user.update({
     where: { email },
-    data: { resetPasswordOtp: otp, resetPasswordOtpExpiresAt: otpExpiresAt },
+    data: {
+      resetPasswordOtp: hashedOTP,
+      resetPasswordOtpExpiresAt: otpExpiresAt,
+    },
   });
 
   try {
@@ -296,7 +277,9 @@ export const verifyResetPasswordOTPService = async (email, otp) => {
     );
   }
 
-  if (user.resetPasswordOtp !== otp) {
+  const isOTPValid = await verifyOTP(otp, user.resetPasswordOtp);
+
+  if (!isOTPValid) {
     throw new ApiError(400, "Invalid OTP");
   }
 
