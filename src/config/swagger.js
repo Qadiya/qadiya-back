@@ -51,12 +51,145 @@ const options = {
 
     servers,
 
+    tags: [
+      {
+        name: "Auth",
+        description: "Authentication and account recovery endpoints",
+      },
+      {
+        name: "Lawyer Verification",
+        description:
+          "Lawyer card submission, status check, and admin review endpoints",
+      },
+    ],
+
     components: {
       securitySchemes: {
         bearerAuth: {
           type: "http",
           scheme: "bearer",
           bearerFormat: "JWT",
+        },
+      },
+      parameters: {
+        AcceptLanguage: {
+          in: "header",
+          name: "Accept-Language",
+          required: false,
+          schema: {
+            type: "string",
+            enum: ["ar", "en"],
+            default: "en",
+          },
+          description: "Response message language (defaults to ar if omitted)",
+        },
+      },
+      schemas: {
+        LawyerVerificationRecord: {
+          type: "object",
+          properties: {
+            verificationId: { type: "string", format: "uuid" },
+            lawyerId: { type: "string", format: "uuid" },
+            adminId: { type: "string", format: "uuid", nullable: true },
+            status: {
+              type: "string",
+              enum: ["PENDING", "APPROVED", "REJECTED"],
+              example: "PENDING",
+            },
+            submittedAt: { type: "string", format: "date-time" },
+            reviewedAt: {
+              type: "string",
+              format: "date-time",
+              nullable: true,
+            },
+            correctionNote: { type: "string", nullable: true },
+            rejectionReason: { type: "string", nullable: true },
+            lawyerCard: {
+              type: "string",
+              nullable: true,
+              example:
+                "https://res.cloudinary.com/demo/image/upload/lawyerCard_images/card.jpg",
+            },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
+        LawyerVerificationItemResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            statusCode: { type: "integer", example: 200 },
+            message: {
+              type: "string",
+              example: "Lawyer verification request retrieved successfully",
+            },
+            data: {
+              $ref: "#/components/schemas/LawyerVerificationRecord",
+            },
+          },
+        },
+        LawyerVerificationStatusResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            statusCode: { type: "integer", example: 200 },
+            message: {
+              type: "string",
+              example: "Lawyer verification status retrieved successfully",
+            },
+            data: {
+              type: "object",
+              properties: {
+                hasSubmitted: { type: "boolean", example: false },
+                canPost: { type: "boolean", example: false },
+                verification: {
+                  allOf: [
+                    { $ref: "#/components/schemas/LawyerVerificationRecord" },
+                  ],
+                  nullable: true,
+                },
+              },
+            },
+          },
+        },
+        LawyerVerificationListResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            statusCode: { type: "integer", example: 200 },
+            message: {
+              type: "string",
+              example: "Lawyer verification requests retrieved successfully",
+            },
+            data: {
+              type: "object",
+              properties: {
+                items: {
+                  type: "array",
+                  items: {
+                    $ref: "#/components/schemas/LawyerVerificationRecord",
+                  },
+                },
+                pagination: {
+                  type: "object",
+                  properties: {
+                    total: { type: "integer", example: 1 },
+                    page: { type: "integer", example: 1 },
+                    limit: { type: "integer", example: 10 },
+                    totalPages: { type: "integer", example: 1 },
+                  },
+                },
+              },
+            },
+          },
+        },
+        ApiErrorResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: false },
+            statusCode: { type: "integer", example: 400 },
+            message: { type: "string", example: "Validation failed" },
+            errors: { nullable: true, example: null },
+          },
         },
       },
     },

@@ -45,6 +45,7 @@ model User {
   refreshToken String?  @db.Text
   client       Client?
   lawyer       Lawyer?
+  admin         Admin?
 
   @@index([role, createdAt])
 }
@@ -57,12 +58,62 @@ model Client {
 }
 
 model Lawyer {
-  lawyerId           String                   @id @default(uuid()) @db.Char(36)
-  userId             String                   @unique @db.Char(36)
-  yearsOfExperience  Int                      @default(0)
-  verificationStatus LawyerVerificationStatus @default(PENDING)
-  canPost            Boolean                  @default(false)
-  rating             Float?
+  lawyerId          String  @id @default(uuid()) @db.Char(36)
+  userId            String  @unique @db.Char(36)
+  yearsOfExperience Int     @default(0)
+  canPost           Boolean @default(false)
+  rating            Float?
 
-  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  verification LawyerVerification?
+  specializations LawyerSpecialization[]
+}
+
+model LawyerSpecialization {
+  lawyerId      String @db.Char(36)
+  specialization String @db.VarChar(100)
+
+  lawyer Lawyer @relation(fields: [lawyerId], references: [lawyerId], onDelete: Cascade)
+
+  @@id([lawyerId, specialization])
+  @@map("Lawyer_Specialization")
+}
+
+model Admin {
+  adminId   String   @id @default(uuid()) @db.Char(36)
+  userId    String   @unique @db.Char(36)
+  createdAt DateTime @default(now())
+
+  user                 User                  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  reviewedVerifications LawyerVerification[]
+}
+
+model LawyerVerification {
+  verificationId String                   @id @default(uuid()) @db.Char(36)
+  lawyerId       String                   @unique @db.Char(36)
+  adminId        String?                  @db.Char(36)
+
+  status          LawyerVerificationStatus @default(PENDING)
+  submittedAt     DateTime                 @default(now())
+  reviewedAt      DateTime?
+  correctionNote  String?                  @db.Text
+  rejectionReason String?                  @db.Text
+
+  lawyerCard      String? @db.Text
+  identityProof   String? @db.Text
+  professionalImage String? @db.Text
+
+
+  lawyerCardPublicId       String? @db.VarChar(255)
+  identityProofPublicId    String? @db.VarChar(255)
+  professionalImagePublicId String? @db.VarChar(255)
+
+
+  updatedAt DateTime @updatedAt
+
+  lawyer Lawyer @relation(fields: [lawyerId], references: [lawyerId], onDelete: Cascade)
+  admin  Admin? @relation(fields: [adminId], references: [adminId], onDelete: SetNull)
+
+  @@index([status, submittedAt])
+  @@index([adminId])
 }

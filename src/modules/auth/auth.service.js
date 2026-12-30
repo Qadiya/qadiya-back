@@ -47,6 +47,21 @@ export const RegisterService = async (userData) => {
       isEmailVerified: false,
       isActive: true,
 
+      ...(role === "LAWYER"
+        ? {
+            lawyer: {
+              create: {},
+            },
+          }
+        : {
+            client: {
+              create: {},
+            },
+          }),
+    },
+    include: {
+      client: true,
+      lawyer: true,
     },
   });
 

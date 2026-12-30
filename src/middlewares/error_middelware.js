@@ -1,3 +1,4 @@
+import multer from "multer";
 import {
   genericArabicError,
   translateErrorDetails,
@@ -5,10 +6,12 @@ import {
 } from "../utils/translate.js";
 
 export const errorHandler = (err, req, res, _next) => {
-  const statusCode =
-    Number.isInteger(err.statusCode) &&
-    err.statusCode >= 400 &&
-    err.statusCode <= 599
+  const isMulterError = err instanceof multer.MulterError;
+  const statusCode = isMulterError
+    ? 400
+    : Number.isInteger(err.statusCode) &&
+        err.statusCode >= 400 &&
+        err.statusCode <= 599
       ? err.statusCode
       : 500;
 

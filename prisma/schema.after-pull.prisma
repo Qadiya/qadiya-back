@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  userId                    String    @id @default(uuid()) @db.Char(36)
+  name                      String
+  email                     String    @unique
+  mobile                    String    @unique
+  password                  String
+  image                     String?
+  location                  String?
+  role                      UserRole
+  isEmailVerified           Boolean   @default(false)
+  isActive                  Boolean   @default(true)
+  createdAt                 DateTime  @default(now())
+  acceptedPrivacyPolicy     Boolean   @default(false)
+  otp                       String?   @db.VarChar(255)
+  otpExpiresAt              DateTime?
+  resetPasswordOtp          String?   @db.VarChar(255)
+  resetPasswordOtpExpiresAt DateTime?
+  updatedAt                 DateTime  @updatedAt
+  refreshToken              String?   @db.Text
+  client                    Client?
+  lawyer                    Lawyer?
+
+  @@index([role, createdAt])
+}
+
+model Client {
+  clientId String @id @default(uuid()) @db.Char(36)
+  userId   String @unique @db.Char(36)
+  user     User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+}
+
+model Lawyer {
+  lawyerId           String                    @id @default(uuid()) @db.Char(36)
+  userId             String                    @unique @db.Char(36)
+  lawyerCard         String
+  yearsOfExperience  Int                       @default(0)
+  verificationStatus Lawyer_verificationStatus @default(PENDING)
+  canPost            Boolean                   @default(false)
+  rating             Float?
+  user               User                      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+}
+
+enum UserRole {
+  ADMIN
+  LAWYER
+  CLIENT
+}
+
+enum Lawyer_verificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

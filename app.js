@@ -7,6 +7,7 @@ import compression from "compression";
 import notFound from "./src/middlewares/notFound.js";
 import { errorHandler } from "./src/middlewares/error_middelware.js";
 import authRoutes from "./src/modules/auth/auth.routes.js";
+import lawyerVerificationRoutes from "./src/modules/lawyerVerification/lawyerVerification.routes.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./src/config/swagger.js";
 import { languageMiddleware } from "./src/utils/translate.js";
@@ -33,6 +34,7 @@ app.use(logger);
 
 // api Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/lawyer-verifications", lawyerVerificationRoutes);
 
 // swagger
 app.use(

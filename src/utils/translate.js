@@ -51,9 +51,76 @@ const arabicMessages = {
   "OTP must be numeric": "يجب أن يتكون رمز التحقق من أرقام",
   "email is required": "البريد الإلكتروني مطلوب",
   "Password is required": "كلمة المرور مطلوبة",
-  "Only JPG and PNG images are allowed": "يُسمح فقط بصور JPG وPNG",
   "File too large": "حجم الملف أكبر من المسموح",
   "Unexpected field": "حقل غير متوقع في الطلب",
+  "Lawyer verification request submitted successfully":
+    "تم إرسال طلب توثيق المحامي بنجاح",
+  "Lawyer verification request resubmitted successfully":
+    "تمت إعادة إرسال طلب توثيق المحامي بنجاح",
+  "Lawyer verification status retrieved successfully":
+    "تم جلب حالة توثيق المحامي بنجاح",
+  "Lawyer verification requests retrieved successfully":
+    "تم جلب طلبات توثيق المحامين بنجاح",
+  "Lawyer verification request retrieved successfully":
+    "تم جلب طلب توثيق المحامي بنجاح",
+  "Lawyer verification request reviewed successfully":
+    "تمت مراجعة طلب توثيق المحامي بنجاح",
+  "Lawyer verification request not found":
+    "لم يتم العثور على طلب توثيق المحامي",
+  "Lawyer is already verified": "المحامي موثّق بالفعل",
+  "Verification request is already pending review":
+    "يوجد طلب توثيق قيد المراجعة بالفعل",
+  "Only pending verification requests can be reviewed":
+    "يمكن مراجعة طلبات التوثيق التي حالتها قيد المراجعة فقط",
+  "Failed to upload lawyer card image": "تعذر رفع صورة كارنيه المحامي",
+  "Invalid verification ID": "معرّف طلب التوثيق غير صالح",
+  "Status must be APPROVED or REJECTED":
+    "يجب أن تكون الحالة APPROVED أو REJECTED",
+  "Status must be PENDING, APPROVED, or REJECTED":
+    "يجب أن تكون الحالة PENDING أو APPROVED أو REJECTED",
+  "Rejection reason must be a string": "يجب أن يكون سبب الرفض نصًا",
+  "Correction note must be a string": "يجب أن تكون ملاحظة التصحيح نصًا",
+  "Years of experience must be a non-negative integer":
+    "يجب أن تكون سنوات الخبرة رقمًا صحيحًا غير سالب",
+  "Page must be a positive integer": "يجب أن يكون رقم الصفحة عددًا صحيحًا موجبًا",
+  "Limit must be between 1 and 50": "يجب أن يكون الحد بين 1 و50",
+"Years of experience must be an integer between 0 and 80":
+  "يجب أن تكون سنوات الخبرة عددًا صحيحًا من 0 إلى 80",
+"Specializations are required":
+  "التخصصات مطلوبة",
+"Provide at least one specialization as a JSON array":
+  "يُرجى إرسال تخصص واحد على الأقل في صورة مصفوفة JSON",
+"You can provide at most 20 specializations":
+  "يمكنك إرسال 20 تخصصًا كحد أقصى",
+"Each specialization must be a non-empty string of at most 100 characters":
+  "يجب أن يكون كل تخصص نصًا غير فارغ ولا يتجاوز 100 حرف",
+"Duplicate specializations are not allowed":
+  "لا يُسمح بتكرار التخصصات",
+"Invalid value":
+  "القيمة غير صالحة",
+  "Only JPG, PNG, and PDF files are allowed":
+    "يُسمح فقط بملفات JPG وPNG وPDF",
+  "Exactly one lawyerCard file is required":
+    "يجب إرفاق ملف واحد فقط لكارنيه المحامي",
+  "Exactly one identityProof file is required":
+    "يجب إرفاق ملف واحد فقط لإثبات الهوية",
+  "Exactly one professionalImage file is required":
+    "يجب إرفاق صورة مهنية واحدة فقط",
+  "At least one specialization is required":
+    "يجب اختيار تخصص واحد على الأقل",
+  "A maximum of 20 specializations is allowed":
+    "يُسمح باختيار 20 تخصصًا كحد أقصى",
+  "Invalid specialization value":
+    "إحدى قيم التخصصات غير صالحة",
+  "Failed to upload lawyerCard":
+    "تعذر رفع ملف كارنيه المحامي",
+  "Failed to upload identityProof":
+    "تعذر رفع ملف إثبات الهوية",
+  "Failed to upload professionalImage":"تعذر رفع الصورة المهنية",
+  "Lawyer profile is missing. Please contact support":"ملف المحامي غير موجود. يُرجى التواصل مع الدعم",
+  "Access denied":"تم رفض الوصول",
+  "Only JPG and PNG images are allowed":"يُسمح فقط بصور JPG وPNG",
+  "Admin profile access required": "يتطلب صلاحية حساب مسؤول",
 };
 
 const genericArabicError = "حدث خطأ غير متوقع";
@@ -104,7 +171,7 @@ export const translateMessage = (
     return message;
   }
 
-  if (arabicMessages[message]) {
+  if (Object.hasOwn(arabicMessages, message)) {
     return arabicMessages[message];
   }
 
