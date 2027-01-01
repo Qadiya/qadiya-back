@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "prisma generate && nodemon --watch server.js server.js",
     "start": "node server.js",
+    "postinstall": "prisma generate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

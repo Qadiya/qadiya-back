@@ -1,3 +1,5 @@
 $kind: collection
 variables:
   local: ""
+  https://qadiya-back.vercel.app/: ""
+  remote: ""

@@ -1,0 +1,6 @@
+name: Qadiya
+values:
+  - key: 'local '
+    value: ''
+  - key: global
+    value: ''
