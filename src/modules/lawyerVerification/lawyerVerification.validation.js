@@ -54,9 +54,7 @@ export const validateSubmitVerification = [
     }),
 
   body("specializations").customSanitizer((value) =>
-    Array.isArray(value)
-      ? value.map((item) => item.trim())
-      : value,
+    Array.isArray(value) ? value.map((item) => item.trim()) : value,
   ),
 ];
 
@@ -82,15 +80,11 @@ export const validateListVerifications = [
 ];
 
 export const validateVerificationId = [
-  param("verificationId")
-    .isUUID()
-    .withMessage("Invalid verification ID"),
+  param("verificationId").isUUID().withMessage("Invalid verification ID"),
 ];
 
 export const validateReviewVerification = [
-  param("verificationId")
-    .isUUID()
-    .withMessage("Invalid verification ID"),
+  param("verificationId").isUUID().withMessage("Invalid verification ID"),
 
   body("status")
     .trim()

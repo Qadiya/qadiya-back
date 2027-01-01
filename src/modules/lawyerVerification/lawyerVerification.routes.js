@@ -19,7 +19,6 @@ import { validate } from "../../middlewares/validate.middleware.js";
 
 const router = Router();
 
-
 /**
  * @swagger
  * /api/lawyer-verification:
@@ -81,11 +80,11 @@ router.post(
   "/",
   authenticate,
   authorize("LAWYER"),
- uploadDocuments.fields([
-  { name: "lawyerCard", maxCount: 1 },
-  { name: "identityProof", maxCount: 1 },
-  { name: "professionalImage", maxCount: 1 },
- ]),
+  uploadDocuments.fields([
+    { name: "lawyerCard", maxCount: 1 },
+    { name: "identityProof", maxCount: 1 },
+    { name: "professionalImage", maxCount: 1 },
+  ]),
   validateSubmitVerification,
   validate,
   submitLawyerVerificationController,

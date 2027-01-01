@@ -176,7 +176,6 @@ export const verifyEmailTemplate = (name, otp) => {
   );
 };
 
-
 // Reset Password
 export const resetPasswordTemplate = (name, otp) => {
   return mailLayout(

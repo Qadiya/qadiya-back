@@ -34,6 +34,24 @@ const arabicMessages = {
   "Access denied.": "تم رفض الوصول",
   "Authentication required.": "المصادقة مطلوبة",
   "Invalid or expired token.": "الرمز غير صالح أو منتهي الصلاحية",
+  "Google ID token is required": "رمز تعريف Google مطلوب",
+  "Temporary token is required": "الرمز المؤقت مطلوب",
+  "Role is required": "نوع الحساب مطلوب",
+  "Role must be client or lawyer": "يجب أن يكون نوع الحساب عميلًا أو محاميًا",
+  "Invalid Egyptian mobile number": "رقم الهاتف المصري غير صالح",
+  "Google OAuth client IDs are not configured":
+    "لم يتم إعداد معرّفات عملاء Google OAuth",
+  "Invalid Google account": "حساب Google غير صالح",
+  "Account is inactive": "الحساب غير نشط",
+  "Email must be verified before linking":
+    "يجب تأكيد البريد الإلكتروني قبل ربط الحساب",
+  "Google account verified. Complete registration to continue":
+    "تم التحقق من حساب Google. أكمل التسجيل للمتابعة",
+  "Google login successful": "تم تسجيل الدخول باستخدام Google بنجاح",
+  "Google registration completed successfully":
+    "تم إكمال التسجيل باستخدام Google بنجاح",
+  "Google ID token audience does not match the configured Google client IDs":
+    "رمز Google ID صادر لعميل مختلف عن العملاء المسموح بهم في إعدادات Google",
   "Name must be at least 3 characters": "يجب ألا يقل الاسم عن 3 أحرف",
   "Name must contain at least three parts":
     "يجب أن يتكون الاسم من ثلاثة أجزاء على الأقل",
@@ -84,42 +102,34 @@ const arabicMessages = {
     "يجب أن تكون سنوات الخبرة رقمًا صحيحًا غير سالب",
   "Page must be a positive integer": "يجب أن يكون رقم الصفحة عددًا صحيحًا موجبًا",
   "Limit must be between 1 and 50": "يجب أن يكون الحد بين 1 و50",
-"Years of experience must be an integer between 0 and 80":
-  "يجب أن تكون سنوات الخبرة عددًا صحيحًا من 0 إلى 80",
-"Specializations are required":
-  "التخصصات مطلوبة",
-"Provide at least one specialization as a JSON array":
-  "يُرجى إرسال تخصص واحد على الأقل في صورة مصفوفة JSON",
-"You can provide at most 20 specializations":
-  "يمكنك إرسال 20 تخصصًا كحد أقصى",
-"Each specialization must be a non-empty string of at most 100 characters":
-  "يجب أن يكون كل تخصص نصًا غير فارغ ولا يتجاوز 100 حرف",
-"Duplicate specializations are not allowed":
-  "لا يُسمح بتكرار التخصصات",
-"Invalid value":
-  "القيمة غير صالحة",
-  "Only JPG, PNG, and PDF files are allowed":
-    "يُسمح فقط بملفات JPG وPNG وPDF",
+  "Years of experience must be an integer between 0 and 80":
+    "يجب أن تكون سنوات الخبرة عددًا صحيحًا من 0 إلى 80",
+  "Specializations are required": "التخصصات مطلوبة",
+  "Provide at least one specialization as a JSON array":
+    "يُرجى إرسال تخصص واحد على الأقل في صورة مصفوفة JSON",
+  "You can provide at most 20 specializations": "يمكنك إرسال 20 تخصصًا كحد أقصى",
+  "Each specialization must be a non-empty string of at most 100 characters":
+    "يجب أن يكون كل تخصص نصًا غير فارغ ولا يتجاوز 100 حرف",
+  "Duplicate specializations are not allowed": "لا يُسمح بتكرار التخصصات",
+  "Invalid value": "القيمة غير صالحة",
+  "Only JPG, PNG, and PDF files are allowed": "يُسمح فقط بملفات JPG وPNG وPDF",
   "Exactly one lawyerCard file is required":
     "يجب إرفاق ملف واحد فقط لكارنيه المحامي",
   "Exactly one identityProof file is required":
     "يجب إرفاق ملف واحد فقط لإثبات الهوية",
   "Exactly one professionalImage file is required":
     "يجب إرفاق صورة مهنية واحدة فقط",
-  "At least one specialization is required":
-    "يجب اختيار تخصص واحد على الأقل",
+  "At least one specialization is required": "يجب اختيار تخصص واحد على الأقل",
   "A maximum of 20 specializations is allowed":
     "يُسمح باختيار 20 تخصصًا كحد أقصى",
-  "Invalid specialization value":
-    "إحدى قيم التخصصات غير صالحة",
-  "Failed to upload lawyerCard":
-    "تعذر رفع ملف كارنيه المحامي",
-  "Failed to upload identityProof":
-    "تعذر رفع ملف إثبات الهوية",
-  "Failed to upload professionalImage":"تعذر رفع الصورة المهنية",
-  "Lawyer profile is missing. Please contact support":"ملف المحامي غير موجود. يُرجى التواصل مع الدعم",
-  "Access denied":"تم رفض الوصول",
-  "Only JPG and PNG images are allowed":"يُسمح فقط بصور JPG وPNG",
+  "Invalid specialization value": "إحدى قيم التخصصات غير صالحة",
+  "Failed to upload lawyerCard": "تعذر رفع ملف كارنيه المحامي",
+  "Failed to upload identityProof": "تعذر رفع ملف إثبات الهوية",
+  "Failed to upload professionalImage": "تعذر رفع الصورة المهنية",
+  "Lawyer profile is missing. Please contact support":
+    "ملف المحامي غير موجود. يُرجى التواصل مع الدعم",
+  "Access denied": "تم رفض الوصول",
+  "Only JPG and PNG images are allowed": "يُسمح فقط بصور JPG وPNG",
   "Admin profile access required": "يتطلب صلاحية حساب مسؤول",
 };
 

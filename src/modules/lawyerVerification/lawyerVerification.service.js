@@ -1,13 +1,8 @@
-
 import prisma from "../../config/prisma.js";
 import cloudinary from "../../utils/cloudinary.js";
 import ApiError from "../../utils/appError.js";
 
-const requiredFileFields = [
-  "lawyerCard",
-  "identityProof",
-  "professionalImage",
-];
+const requiredFileFields = ["lawyerCard", "identityProof", "professionalImage"];
 
 const verificationInclude = {
   lawyer: {
@@ -122,9 +117,7 @@ const deleteCloudinaryFile = async (file) => {
 };
 
 const deleteUploadedFiles = async (uploadedFiles) => {
-  await Promise.all(
-    uploadedFiles.map((file) => deleteCloudinaryFile(file)),
-  );
+  await Promise.all(uploadedFiles.map((file) => deleteCloudinaryFile(file)));
 };
 
 const uploadAllVerificationFiles = async (files) => {
@@ -148,9 +141,7 @@ const uploadAllVerificationFiles = async (files) => {
     throw failed.reason;
   }
 
-  return Object.fromEntries(
-    uploaded.map((file) => [file.field, file]),
-  );
+  return Object.fromEntries(uploaded.map((file) => [file.field, file]));
 };
 
 const normalizeSpecializations = (value) => {
@@ -166,11 +157,7 @@ const normalizeSpecializations = (value) => {
     typeof item === "string" ? item.trim() : "",
   );
 
-  if (
-    specializations.some(
-      (item) => item.length === 0 || item.length > 100,
-    )
-  ) {
+  if (specializations.some((item) => item.length === 0 || item.length > 100)) {
     throw new ApiError(400, "Invalid specialization value");
   }
 
@@ -186,9 +173,7 @@ const normalizeSpecializations = (value) => {
 // Existing schema stores the URL and public_id, but not resource_type.
 // Cloudinary URLs normally expose the resource type in their path.
 const getResourceTypeFromUrl = (url) =>
-  typeof url === "string" && url.includes("/raw/upload/")
-    ? "raw"
-    : "image";
+  typeof url === "string" && url.includes("/raw/upload/") ? "raw" : "image";
 
 const getPreviousUploadedFiles = (verification) => {
   if (!verification) return [];
@@ -255,18 +240,14 @@ export const submitLawyerVerificationService = async (
   }
 
   if (existingVerification?.status === "PENDING") {
-    throw new ApiError(
-      409,
-      "Verification request is already pending review",
-    );
+    throw new ApiError(409, "Verification request is already pending review");
   }
 
   const previousFiles = getPreviousUploadedFiles(existingVerification);
   const uploadedFiles = await uploadAllVerificationFiles(requiredFiles);
 
   const yearsOfExperience =
-    payload.yearsOfExperience === undefined ||
-    payload.yearsOfExperience === ""
+    payload.yearsOfExperience === undefined || payload.yearsOfExperience === ""
       ? undefined
       : Number(payload.yearsOfExperience);
 
@@ -295,9 +276,7 @@ export const submitLawyerVerificationService = async (
       await tx.lawyer.update({
         where: { lawyerId: user.lawyer.lawyerId },
         data: {
-          ...(yearsOfExperience !== undefined
-            ? { yearsOfExperience }
-            : {}),
+          ...(yearsOfExperience !== undefined ? { yearsOfExperience } : {}),
           specializations: {
             deleteMany: {},
             create: specializations.map((specialization) => ({

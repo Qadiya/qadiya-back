@@ -31,6 +31,25 @@ export const generateAccessToken = (user) => {
   );
 };
 
+// generate oauth token
+export const generateOAuthTempToken = (googleUser) => {
+  const secret = getRequiredEnv("AUTH_ACCESS_SECRET");
+
+  return jwt.sign(
+    {
+      provider: "GOOGLE",
+      providerId: googleUser.providerId,
+      email: googleUser.email,
+      name: googleUser.name,
+      image: googleUser.image,
+      purpose: "OAUTH_ONBOARDING",
+    },
+    secret,
+    {
+      expiresIn: "10m",
+    },
+  );
+};
 /**
  * Generate Refresh Token
  */
@@ -59,6 +78,16 @@ export const verifyAccessToken = (token) => {
     return jwt.verify(token, secret);
   } catch {
     throw new AppError(401, "Invalid or expired access token.");
+  }
+};
+
+//verify oauth token
+export const verifyOAuthTempToken = (tempToken) => {
+  const secret = getRequiredEnv("AUTH_ACCESS_SECRET");
+  try {
+    return jwt.verify(tempToken, secret);
+  } catch {
+    throw new AppError(401, "Invalid or expired refresh token.");
   }
 };
 

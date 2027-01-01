@@ -1,4 +1,3 @@
-
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -26,7 +25,7 @@ async function main() {
 
   if (existingUser) {
     throw new Error(
-      "The admin email or mobile already exists. Choose unused values."
+      "The admin email or mobile already exists. Choose unused values.",
     );
   }
 
@@ -72,4 +71,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

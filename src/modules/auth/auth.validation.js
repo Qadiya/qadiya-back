@@ -17,9 +17,7 @@ export const validateRegister = [
     })
     .withMessage("Name must contain at least three parts"),
 
-  body("email")
-    .isEmail()
-    .withMessage("Invalid email format"),
+  body("email").isEmail().withMessage("Invalid email format"),
 
   body("mobile")
     .matches(/^01[0125][0-9]{8}$/)

@@ -77,12 +77,7 @@ const router = Router();
  *       400:
  *         description: Validation error
  */
-router.post(
-  "/register",
-  validateRegister,
-  validate,
-  RegisterController,
-);
+router.post("/register", validateRegister, validate, RegisterController);
 
 /**
  * @swagger

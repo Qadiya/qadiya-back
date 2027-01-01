@@ -144,9 +144,7 @@ A code cell requires:
   "id": "unique-id",
   "metadata": {},
   "outputs": [],
-  "source": [
-    "print(3 + 3)"
-  ]
+  "source": ["print(3 + 3)"]
 }
 ```
 
@@ -157,9 +155,7 @@ A Markdown cell requires:
   "cell_type": "markdown",
   "id": "unique-id",
   "metadata": {},
-  "source": [
-    "# Heading"
-  ]
+  "source": ["# Heading"]
 }
 ```
 
