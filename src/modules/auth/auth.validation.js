@@ -151,3 +151,48 @@ export const validateResetPassword = [
     .custom((value, { req }) => value === req.body.newPassword)
     .withMessage("auth.passwordsDoNotMatch"),
 ];
+
+export const validateRequestChangeEmail = [
+  body("newEmail")
+    .trim()
+    .notEmpty()
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
+    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
+    .toLowerCase(),
+
+  body("currentPassword")
+    .isString()
+    .withMessage("auth.changeEmail.currentPasswordRequired")
+    .bail()
+    .notEmpty()
+    .withMessage("auth.changeEmail.currentPasswordRequired"),
+];
+
+export const validateVerifyChangeEmail = [
+  body("newEmail")
+    .trim()
+    .notEmpty()
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
+    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
+    .toLowerCase(),
+
+  body("otp")
+    .trim()
+    .isLength({ min: 6, max: 6 })
+    .withMessage("auth.validation.otpLength")
+    .bail()
+    .isNumeric()
+    .withMessage("auth.validation.otpNumeric"),
+];

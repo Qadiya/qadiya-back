@@ -7,7 +7,8 @@ import {
   hashOTP,
   verifyOTP,
 } from "../../utils/otp.js";
-import { sendOTPEmail, resentPasswordOTPEmail } from "../../utils/email.js";
+import { sendOTPEmail, resentPasswordOTPEmail, sendChangeEmailOTPEmail, sendEmailChangedNotification } from "../../utils/email.js";
+import { OTP } from "../../constants/constants.js";
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -360,5 +361,283 @@ export const checkTokenService = async (user) => {
     userId: user.userId,
     email: user.email,
     role: user.role,
+  };
+};
+
+const clearPendingEmailFields = {
+  pendingEmail: null,
+  pendingEmailOtp: null,
+  pendingEmailOtpExpiresAt: null,
+  pendingEmailOtpAttempts: 0,
+};
+
+// request change email service
+export const requestChangeEmailService = async (
+  userId,
+  newEmail,
+  currentPassword,
+) => {
+  const normalizedNewEmail = newEmail.trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: { userId },
+    select: {
+      userId: true,
+      name: true,
+      email: true,
+      password: true,
+      isEmailVerified: true,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "auth.userNotFound");
+  }
+
+  if (!user.isEmailVerified) {
+    throw new ApiError(403, "auth.emailNotVerified");
+  }
+
+  const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "auth.changeEmail.invalidCurrentPassword");
+  }
+
+  if (user.email.toLowerCase() === normalizedNewEmail) {
+    throw new ApiError(400, "auth.changeEmail.sameAsCurrent");
+  }
+
+  const existingUser = await prisma.user.findFirst({
+    where: {
+      email: normalizedNewEmail,
+      NOT: { userId },
+    },
+    select: { userId: true },
+  });
+
+  if (existingUser) {
+    throw new ApiError(409, "auth.changeEmail.emailInUse");
+  }
+
+  const otp = generateOTP();
+  const hashedOTP = await hashOTP(otp);
+  const otpExpiresAt = generateOTPExpiration();
+
+  // Overwrites any previous pending email/OTP and resets attempt counter.
+  await prisma.user.update({
+    where: { userId },
+    data: {
+      pendingEmail: normalizedNewEmail,
+      pendingEmailOtp: hashedOTP,
+      pendingEmailOtpExpiresAt: otpExpiresAt,
+      pendingEmailOtpAttempts: 0,
+    },
+  });
+
+  try {
+    await sendChangeEmailOTPEmail(normalizedNewEmail, user.name, otp);
+  } catch (error) {
+    console.error("Change Email OTP Delivery Error:", {
+      name: error?.name,
+      message: error?.message,
+    });
+
+    // Conditional rollback avoids clearing a newer concurrent request's OTP.
+    await prisma.user.updateMany({
+      where: {
+        userId,
+        pendingEmailOtp: hashedOTP,
+      },
+      data: clearPendingEmailFields,
+    });
+
+    throw new ApiError(500, "auth.sendVerificationEmailFailed", null, {
+      cause: error,
+    });
+  }
+
+  return {
+    pendingEmail: normalizedNewEmail,
+  };
+};
+
+// verify change email service
+export const verifyChangeEmailService = async (userId, newEmail, otp) => {
+  const normalizedNewEmail = newEmail.trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: { userId },
+    select: {
+      userId: true,
+      name: true,
+      email: true,
+      role: true,
+      isEmailVerified: true,
+      pendingEmail: true,
+      pendingEmailOtp: true,
+      pendingEmailOtpExpiresAt: true,
+      pendingEmailOtpAttempts: true,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "auth.userNotFound");
+  }
+
+  if (
+    !user.pendingEmail ||
+    !user.pendingEmailOtp ||
+    !user.pendingEmailOtpExpiresAt
+  ) {
+    throw new ApiError(400, "auth.changeEmail.noPendingRequest");
+  }
+
+  if (user.pendingEmail.toLowerCase() !== normalizedNewEmail) {
+    throw new ApiError(400, "auth.changeEmail.emailMismatch");
+  }
+
+  if (user.pendingEmailOtpAttempts >= OTP.MAX_ATTEMPTS) {
+    await prisma.user.updateMany({
+      where: {
+        userId,
+        pendingEmailOtp: user.pendingEmailOtp,
+      },
+      data: clearPendingEmailFields,
+    });
+    throw new ApiError(429, "auth.changeEmail.tooManyAttempts");
+  }
+
+  const now = new Date();
+  if (now > user.pendingEmailOtpExpiresAt) {
+    await prisma.user.updateMany({
+      where: {
+        userId,
+        pendingEmailOtp: user.pendingEmailOtp,
+      },
+      data: clearPendingEmailFields,
+    });
+    throw new ApiError(400, "auth.changeEmail.otpExpired");
+  }
+
+  const isOTPValid = await verifyOTP(otp, user.pendingEmailOtp);
+
+  if (!isOTPValid) {
+    const attemptsAfterFailure = await prisma.$transaction(async (tx) => {
+      const incremented = await tx.user.updateMany({
+        where: {
+          userId,
+          pendingEmail: user.pendingEmail,
+          pendingEmailOtp: user.pendingEmailOtp,
+          pendingEmailOtpExpiresAt: { gt: new Date() },
+        },
+        data: {
+          pendingEmailOtpAttempts: { increment: 1 },
+        },
+      });
+
+      if (incremented.count === 0) {
+        return null;
+      }
+
+      const latest = await tx.user.findUnique({
+        where: { userId },
+        select: { pendingEmailOtpAttempts: true },
+      });
+
+      if (latest && latest.pendingEmailOtpAttempts >= OTP.MAX_ATTEMPTS) {
+        await tx.user.updateMany({
+          where: {
+            userId,
+            pendingEmailOtp: user.pendingEmailOtp,
+          },
+          data: clearPendingEmailFields,
+        });
+      }
+
+      return latest?.pendingEmailOtpAttempts ?? null;
+    });
+
+    if (attemptsAfterFailure === null) {
+      throw new ApiError(409, "auth.changeEmail.requestNoLongerValid");
+    }
+
+    if (attemptsAfterFailure >= OTP.MAX_ATTEMPTS) {
+      throw new ApiError(429, "auth.changeEmail.tooManyAttempts");
+    }
+
+    throw new ApiError(400, "auth.changeEmail.invalidOtp");
+  }
+
+  const oldEmail = user.email;
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const existingUser = await tx.user.findFirst({
+        where: {
+          email: normalizedNewEmail,
+          NOT: { userId },
+        },
+        select: { userId: true },
+      });
+
+      if (existingUser) {
+        throw new ApiError(409, "auth.changeEmail.emailInUse");
+      }
+
+      // Atomic conditional update prevents OTP reuse and concurrent double-verification.
+      const updated = await tx.user.updateMany({
+        where: {
+          userId,
+          pendingEmail: user.pendingEmail,
+          pendingEmailOtp: user.pendingEmailOtp,
+          pendingEmailOtpExpiresAt: { gt: new Date() },
+          pendingEmailOtpAttempts: { lt: OTP.MAX_ATTEMPTS },
+        },
+        data: {
+          email: normalizedNewEmail,
+          isEmailVerified: true,
+          refreshToken: null,
+          ...clearPendingEmailFields,
+        },
+      });
+
+      if (updated.count === 0) {
+        throw new ApiError(409, "auth.changeEmail.requestNoLongerValid");
+      }
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
+    if (error.code === "P2002") {
+      throw new ApiError(409, "auth.changeEmail.emailInUse", null, {
+        cause: error,
+      });
+    }
+
+    throw error;
+  }
+
+  // Send security notice post-commit; never fail or roll back the committed email change.
+  try {
+    await sendEmailChangedNotification(oldEmail, user.name);
+  } catch (error) {
+    console.error("Email Changed Notification Error:", {
+      name: error?.name,
+      message: error?.message,
+    });
+  }
+
+  return {
+    user: {
+      userId: user.userId,
+      name: user.name,
+      email: normalizedNewEmail,
+      role: user.role,
+      isEmailVerified: true,
+    },
+    reauthenticationRequired: true,
   };
 };

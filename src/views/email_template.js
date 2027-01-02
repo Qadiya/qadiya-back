@@ -262,3 +262,120 @@ export const resetPasswordTemplate = (name, otp) => {
     `,
   );
 };
+
+// Change Email OTP
+export const changeEmailTemplate = (name, otp) => {
+  return mailLayout(
+    "تأكيد تغيير البريد الإلكتروني",
+
+    `
+      <h3 style="color:#172D50;font-size:19px;">
+        أهلاً ${name}
+      </h3>
+
+      <p style="
+        color:#555;
+        font-size:15px;
+        line-height:1.9;
+      ">
+        تلقينا طلباً لتغيير البريد الإلكتروني المرتبط بحسابك
+        على منصة <strong>قضية Qadiya</strong> إلى هذا العنوان.
+      </p>
+
+      <p style="
+        color:#555;
+        font-size:15px;
+        line-height:1.8;
+      ">
+        لتأكيد ملكية هذا البريد الإلكتروني وإتمام التغيير،
+        يرجى استخدام رمز التحقق التالي:
+      </p>
+
+      <div style="
+        background:#F7F5EF;
+        border:2px solid #D6B76C;
+        border-radius:10px;
+        padding:20px;
+        margin:25px 0;
+      ">
+
+        <p style="
+          color:#172D50;
+          font-size:13px;
+          margin:0 0 12px;
+        ">
+          رمز تأكيد تغيير البريد الإلكتروني
+        </p>
+
+        <div style="
+          color:#172D50;
+          font-size:34px;
+          font-weight:bold;
+          letter-spacing:9px;
+          direction:ltr;
+        ">
+          ${otp}
+        </div>
+
+      </div>
+
+      <p style="
+        color:#555;
+        font-size:14px;
+        line-height:1.8;
+      ">
+        تنتهي صلاحية هذا الرمز خلال
+        <strong>10 دقائق</strong>.
+      </p>
+
+      <p style="
+        color:#777;
+        font-size:13px;
+        line-height:1.8;
+      ">
+        إذا لم تطلب تغيير بريدك الإلكتروني، يمكنك تجاهل هذه الرسالة
+        بأمان ولن يتم إجراء أي تعديل على حسابك.
+      </p>
+    `,
+  );
+};
+
+// Security Notification sent to old email after change completes
+export const emailChangedNotificationTemplate = (name) => {
+  return mailLayout(
+    "تنبيه أمني: تم تغيير البريد الإلكتروني",
+
+    `
+      <h3 style="color:#172D50;font-size:19px;">
+        أهلاً ${name}
+      </h3>
+
+      <p style="
+        color:#555;
+        font-size:15px;
+        line-height:1.9;
+      ">
+        نُعلمك بأنه قد تم تغيير البريد الإلكتروني المرتبط بحسابك
+        على منصة <strong>قضية Qadiya</strong> بنجاح.
+      </p>
+
+      <p style="
+        color:#777;
+        font-size:13px;
+        line-height:1.8;
+      ">
+        إذا كنت أنت من أجرى هذا التغيير، فلا حاجة لاتخاذ أي إجراء آخر.
+        <br/>
+        أما إذا لم تقم بهذا التغيير، فيُرجى التواصل مع فريق الدعم فوراً
+        لحماية حسابك.
+      </p>
+
+      <p style="
+        color:#555;
+        font-size:14px;
+      ">
+        شكراً لاستخدامك منصة <strong>قضية Qadiya</strong>.
+      </p>
+    `,
+  );
+};

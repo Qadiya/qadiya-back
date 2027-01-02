@@ -262,6 +262,56 @@ export const messages = {
     ar: "يجب أن يتكون رمز التحقق من أرقام",
   },
 
+  // Change Email
+  "auth.changeEmail.otpSent": {
+    en: "Verification code sent to your new email address.",
+    ar: "تم إرسال رمز التحقق إلى بريدك الإلكتروني الجديد",
+  },
+  "auth.changeEmail.success": {
+    en: "Email changed successfully. Please log in again.",
+    ar: "تم تغيير البريد الإلكتروني بنجاح. يُرجى تسجيل الدخول مرة أخرى",
+  },
+  "auth.changeEmail.invalidCurrentPassword": {
+    en: "Current password is incorrect.",
+    ar: "كلمة المرور الحالية غير صحيحة",
+  },
+  "auth.changeEmail.currentPasswordRequired": {
+    en: "Current password is required.",
+    ar: "كلمة المرور الحالية مطلوبة",
+  },
+  "auth.changeEmail.sameAsCurrent": {
+    en: "New email must be different from your current email.",
+    ar: "يجب أن يكون البريد الإلكتروني الجديد مختلفًا عن بريدك الحالي",
+  },
+  "auth.changeEmail.emailInUse": {
+    en: "This email address is already in use.",
+    ar: "البريد الإلكتروني مستخدم بالفعل",
+  },
+  "auth.changeEmail.noPendingRequest": {
+    en: "No pending email change request found. Please start a new request.",
+    ar: "لا يوجد طلب معلق لتغيير البريد الإلكتروني. يُرجى تقديم طلب جديد",
+  },
+  "auth.changeEmail.emailMismatch": {
+    en: "The provided email does not match your pending email change request.",
+    ar: "البريد الإلكتروني المُرسل لا يطابق طلب تغيير البريد الإلكتروني المعلق",
+  },
+  "auth.changeEmail.otpExpired": {
+    en: "Email change verification code has expired. Please request a new one.",
+    ar: "انتهت صلاحية رمز التحقق لتغيير البريد الإلكتروني. يُرجى طلب رمز جديد",
+  },
+  "auth.changeEmail.invalidOtp": {
+    en: "Invalid verification code.",
+    ar: "رمز التحقق غير صحيح",
+  },
+  "auth.changeEmail.tooManyAttempts": {
+    en: "Too many invalid attempts. Please start a new email change request.",
+    ar: "تم تجاوز الحد الأقصى للمحاولات غير الصحيحة. يُرجى تقديم طلب جديد لتغيير البريد الإلكتروني",
+  },
+  "auth.changeEmail.requestNoLongerValid": {
+    en: "This email change request is no longer valid. Please request a new code.",
+    ar: "طلب تغيير البريد الإلكتروني لم يعد صالحًا. يُرجى طلب رمز جديد",
+  },
+
   // Profile
   "profile.retrieved": {
     en: "Profile retrieved successfully.",

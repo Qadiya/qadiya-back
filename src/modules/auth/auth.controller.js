@@ -10,6 +10,8 @@ import {
   verifyResetPasswordOTPService,
   logoutService,
   checkTokenService,
+  requestChangeEmailService,
+  verifyChangeEmailService,
 } from "./auth.service.js";
 
 export const RegisterController = async (req, res, next) => {
@@ -109,6 +111,34 @@ export const checkTokenController = async (req, res, next) => {
   try {
     const result = await checkTokenService(req.user);
     return successResponse(res, "auth.tokenValid", result, 200);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const requestChangeEmailController = async (req, res, next) => {
+  try {
+    const { newEmail, currentPassword } = req.body;
+    const result = await requestChangeEmailService(
+      req.user.userId,
+      newEmail,
+      currentPassword,
+    );
+    return successResponse(res, "auth.changeEmail.otpSent", result, 200);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyChangeEmailController = async (req, res, next) => {
+  try {
+    const { newEmail, otp } = req.body;
+    const result = await verifyChangeEmailService(
+      req.user.userId,
+      newEmail,
+      otp,
+    );
+    return successResponse(res, "auth.changeEmail.success", result, 200);
   } catch (error) {
     next(error);
   }

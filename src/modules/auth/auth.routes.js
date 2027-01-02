@@ -10,6 +10,8 @@ import {
   verifyResetPasswordController,
   LogoutController,
   checkTokenController,
+  requestChangeEmailController,
+  verifyChangeEmailController,
 } from "./auth.controller.js";
 import {
   validateRegister,
@@ -19,6 +21,8 @@ import {
   validateForgotPassword,
   validateResetPassword,
   validateOtpResetPassword,
+  validateRequestChangeEmail,
+  validateVerifyChangeEmail,
 } from "./auth.validation.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import { authenticate } from "../../middlewares/authenticate.middleware.js";
@@ -345,5 +349,98 @@ router.post("/logout", authenticate, LogoutController);
  *         description: Missing or invalid access token
  */
 router.get("/check-token", authenticate, checkTokenController);
+
+/**
+ * @swagger
+ * /api/auth/change-email/request:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Request an email change by sending an OTP to the new email address
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [newEmail, currentPassword]
+ *             properties:
+ *               newEmail:
+ *                 type: string
+ *                 format: email
+ *                 example: new.email@example.com
+ *               currentPassword:
+ *                 type: string
+ *                 format: password
+ *                 example: "Password1!"
+ *     responses:
+ *       200:
+ *         description: Verification code sent to the new email address
+ *       400:
+ *         description: Validation failed or new email matches current email
+ *       401:
+ *         description: Authentication required or current password incorrect
+ *       403:
+ *         description: Current email is not verified
+ *       409:
+ *         description: New email is already in use
+ */
+router.post(
+  "/change-email/request",
+  authenticate,
+  validateRequestChangeEmail,
+  validate,
+  requestChangeEmailController,
+);
+
+/**
+ * @swagger
+ * /api/auth/change-email/verify:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Verify the new email OTP and complete the email change
+ *     description: >
+ *       Updates the user's email after OTP verification, clears the pending
+ *       change state, revokes the stored refresh token, and requires re-login.
+ *       A security alert is sent to the previous email address.
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [newEmail, otp]
+ *             properties:
+ *               newEmail:
+ *                 type: string
+ *                 format: email
+ *                 example: new.email@example.com
+ *               otp:
+ *                 type: string
+ *                 example: "123456"
+ *     responses:
+ *       200:
+ *         description: Email changed successfully; re-login required
+ *       400:
+ *         description: Invalid OTP, expired OTP, mismatched email, or no pending request
+ *       401:
+ *         description: Authentication required
+ *       409:
+ *         description: New email already in use or request no longer valid
+ *       429:
+ *         description: Maximum invalid OTP attempts exceeded
+ */
+router.post(
+  "/change-email/verify",
+  authenticate,
+  validateVerifyChangeEmail,
+  validate,
+  verifyChangeEmailController,
+);
 
 export default router;

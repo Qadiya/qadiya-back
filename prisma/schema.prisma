@@ -40,6 +40,11 @@ model User {
   resetPasswordOtp          String?   @db.VarChar(255)
   resetPasswordOtpExpiresAt DateTime?
 
+  pendingEmail             String?   @db.VarChar(255)
+  pendingEmailOtp          String?   @db.VarChar(255)
+  pendingEmailOtpExpiresAt DateTime?
+  pendingEmailOtpAttempts  Int       @default(0)
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   refreshToken String?  @db.Text
@@ -48,6 +53,7 @@ model User {
   admin         Admin?
 
   @@index([role, createdAt])
+  @@index([pendingEmail])
 }
 
 model Client {
