@@ -1,4 +1,3 @@
-
 import multer from "multer";
 import ApiError from "../utils/appError.js";
 
@@ -26,14 +25,11 @@ const createUploader = (allowedTypes, message) =>
     },
   });
 
-const upload = createUploader(
-  imageTypes,
-  "Only JPG and PNG images are allowed",
-);
+const upload = createUploader(imageTypes, "upload.onlyImages");
 
 export const uploadDocuments = createUploader(
   documentTypes,
-  "Only JPG, PNG, and PDF files are allowed",
+  "upload.onlyDocuments",
 );
 
 export default upload;

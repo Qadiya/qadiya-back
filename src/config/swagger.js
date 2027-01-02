@@ -85,6 +85,23 @@ const options = {
         },
       },
       schemas: {
+        UserProfile: {
+          type: "object",
+          properties: {
+            userId: { type: "string", format: "uuid" },
+            name: { type: "string" },
+            email: { type: "string", format: "email" },
+            mobile: { type: "string" },
+            image: { type: "string", nullable: true },
+            location: { type: "string", nullable: true },
+            role: {
+              type: "string",
+              enum: ["ADMIN", "LAWYER", "CLIENT"],
+            },
+            isEmailVerified: { type: "boolean" },
+            createdAt: { type: "string", format: "date-time" },
+          },
+        },
         LawyerVerificationRecord: {
           type: "object",
           properties: {

@@ -4,8 +4,9 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "dev": "prisma generate && nodemon --watch server.js server.js",
+    "dev": "prisma generate && nodemon server.js",
     "start": "node server.js",
+    "test": "node --test",
     "postinstall": "prisma generate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

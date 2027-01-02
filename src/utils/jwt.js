@@ -5,7 +5,10 @@ const getRequiredEnv = (name) => {
   const value = process.env[name];
 
   if (!value) {
-    throw new AppError(500, `${name} is not configured`);
+    throw new AppError(500, "common.internalServerError", null, {
+      isOperational: false,
+      cause: new Error(`${name} is not configured`),
+    });
   }
 
   return value;
@@ -57,8 +60,8 @@ export const verifyAccessToken = (token) => {
 
   try {
     return jwt.verify(token, secret);
-  } catch {
-    throw new AppError(401, "Invalid or expired access token.");
+  } catch (error) {
+    throw new AppError(401, "auth.invalidAccessToken", null, { cause: error });
   }
 };
 
@@ -70,7 +73,7 @@ export const verifyRefreshToken = (token) => {
 
   try {
     return jwt.verify(token, secret);
-  } catch {
-    throw new AppError(401, "Invalid or expired refresh token.");
+  } catch (error) {
+    throw new AppError(401, "auth.invalidRefreshToken", null, { cause: error });
   }
 };

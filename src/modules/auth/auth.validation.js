@@ -15,116 +15,139 @@ export const validateRegister = [
         /^[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*$/u.test(part),
       );
     })
-    .withMessage("Name must contain at least three parts"),
+    .withMessage("auth.validation.nameMinParts"),
 
   body("email")
+    .notEmpty()
+    .withMessage("auth.validation.emailRequired")
+    .bail()
     .isEmail()
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
 
   body("mobile")
     .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+    .withMessage("auth.validation.invalidEgyptianPhone"),
 
   body("password")
+    .isLength({ min: 8 })
+    .withMessage("auth.validation.passwordMinLength")
+    .bail()
     .matches(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
     )
-    .withMessage(
-      "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
-    )
-    .bail()
-    .isLength({ min: 8 })
-    .withMessage("Password must contain at least 8 characters"),
+    .withMessage("auth.validation.passwordComplexity"),
 
   body("confirmPassword")
     .custom((value, { req }) => value === req.body.password)
-    .withMessage("Passwords do not match"),
+    .withMessage("auth.passwordsDoNotMatch"),
 
   body("role")
     .isIn(["lawyer", "client"])
-    .withMessage("Role must be lawyer or client"),
+    .withMessage("auth.validation.roleInvalid"),
 
   body("acceptPrivacyPolicy")
     .toBoolean()
     .custom((value) => value === true)
-    .withMessage("You must accept the privacy policy"),
+    .withMessage("auth.validation.privacyPolicyRequired"),
 ];
+
 export const validateConfirmEmail = [
   body("email")
+    .notEmpty()
+    .withMessage("auth.validation.emailRequired")
+    .bail()
     .isEmail()
-    .withMessage("Invalid email format")
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
+
   body("otp")
     .isLength({ min: 6, max: 6 })
-    .withMessage("OTP must be 6 digits")
+    .withMessage("auth.validation.otpLength")
+    .bail()
     .isNumeric()
-    .withMessage("OTP must be numeric"),
+    .withMessage("auth.validation.otpNumeric"),
 ];
 
 export const validateResendOTP = [
   body("email")
-    .isEmail()
     .notEmpty()
-    .withMessage("email is required")
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
 ];
 
 export const validateLogin = [
   body("email")
-    .isEmail()
     .notEmpty()
-    .withMessage("email is required")
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
 
-  body("password").notEmpty().withMessage("Password is required"),
+  body("password").notEmpty().withMessage("auth.validation.passwordRequired"),
 ];
 
 export const validateForgotPassword = [
   body("email")
-    .isEmail()
     .notEmpty()
-    .withMessage("email is required")
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
 ];
 
 export const validateOtpResetPassword = [
   body("email")
-    .isEmail()
     .notEmpty()
-    .withMessage("email is required")
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
 
   body("otp")
     .isLength({ min: 6, max: 6 })
-    .withMessage("OTP must be 6 digits")
+    .withMessage("auth.validation.otpLength")
+    .bail()
     .isNumeric()
-    .withMessage("OTP must be numeric"),
+    .withMessage("auth.validation.otpNumeric"),
 ];
 
 export const validateResetPassword = [
   body("email")
-    .isEmail()
     .notEmpty()
-    .withMessage("email is required")
+    .withMessage("auth.validation.emailRequired")
+    .bail()
+    .isEmail()
+    .withMessage("auth.validation.invalidEmail")
+    .bail()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
-    .withMessage("Invalid email format"),
+    .withMessage("auth.validation.invalidEmail"),
 
   body("newPassword")
+    .isLength({ min: 8 })
+    .withMessage("auth.validation.passwordMinLength")
+    .bail()
     .matches(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
     )
-    .withMessage(
-      "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
-    )
-    .isLength({ min: 8 })
-    .withMessage("Password must contain at least 8 characters"),
+    .withMessage("auth.validation.passwordComplexity"),
 
   body("confirmPassword")
     .custom((value, { req }) => value === req.body.newPassword)
-    .withMessage("Passwords do not match"),
+    .withMessage("auth.passwordsDoNotMatch"),
 ];

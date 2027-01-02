@@ -4,12 +4,12 @@ export const validateSubmitVerification = [
   body("yearsOfExperience")
     .optional({ values: "falsy" })
     .isInt({ min: 0, max: 80 })
-    .withMessage("Years of experience must be an integer between 0 and 80")
+    .withMessage("verification.validation.yearsOfExperienceRange")
     .toInt(),
 
   body("specializations")
     .exists()
-    .withMessage("Specializations are required")
+    .withMessage("verification.validation.specializationsRequired")
     .bail()
     .customSanitizer((value) => {
       if (typeof value === "string") {
@@ -24,11 +24,11 @@ export const validateSubmitVerification = [
     })
     .custom((value) => {
       if (!Array.isArray(value) || value.length === 0) {
-        throw new Error("Provide at least one specialization as a JSON array");
+        throw new Error("verification.validation.specializationsArray");
       }
 
       if (value.length > 20) {
-        throw new Error("You can provide at most 20 specializations");
+        throw new Error("verification.validation.specializationsMax");
       }
 
       if (
@@ -39,24 +39,20 @@ export const validateSubmitVerification = [
             item.trim().length > 100,
         )
       ) {
-        throw new Error(
-          "Each specialization must be a non-empty string of at most 100 characters",
-        );
+        throw new Error("verification.validation.specializationItem");
       }
 
       const normalized = value.map((item) => item.trim().toLowerCase());
 
       if (new Set(normalized).size !== normalized.length) {
-        throw new Error("Duplicate specializations are not allowed");
+        throw new Error("verification.validation.specializationsDuplicate");
       }
 
       return true;
     }),
 
   body("specializations").customSanitizer((value) =>
-    Array.isArray(value)
-      ? value.map((item) => item.trim())
-      : value,
+    Array.isArray(value) ? value.map((item) => item.trim()) : value,
   ),
 ];
 
@@ -66,47 +62,47 @@ export const validateListVerifications = [
     .trim()
     .toUpperCase()
     .isIn(["PENDING", "APPROVED", "REJECTED"])
-    .withMessage("Status must be PENDING, APPROVED, or REJECTED"),
+    .withMessage("verification.validation.filterStatus"),
 
   query("page")
     .optional()
     .isInt({ min: 1 })
-    .withMessage("Page must be a positive integer")
+    .withMessage("verification.validation.pagePositive")
     .toInt(),
 
   query("limit")
     .optional()
     .isInt({ min: 1, max: 50 })
-    .withMessage("Limit must be between 1 and 50")
+    .withMessage("verification.validation.limitRange")
     .toInt(),
 ];
 
 export const validateVerificationId = [
   param("verificationId")
     .isUUID()
-    .withMessage("Invalid verification ID"),
+    .withMessage("verification.validation.invalidId"),
 ];
 
 export const validateReviewVerification = [
   param("verificationId")
     .isUUID()
-    .withMessage("Invalid verification ID"),
+    .withMessage("verification.validation.invalidId"),
 
   body("status")
     .trim()
     .toUpperCase()
     .isIn(["APPROVED", "REJECTED"])
-    .withMessage("Status must be APPROVED or REJECTED"),
+    .withMessage("verification.validation.reviewStatus"),
 
   body("rejectionReason")
     .optional({ values: "null" })
     .isString()
-    .withMessage("Rejection reason must be a string")
+    .withMessage("verification.validation.rejectionReasonString")
     .trim(),
 
   body("correctionNote")
     .optional({ values: "null" })
     .isString()
-    .withMessage("Correction note must be a string")
+    .withMessage("verification.validation.correctionNoteString")
     .trim(),
 ];

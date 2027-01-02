@@ -17,8 +17,8 @@ export const submitLawyerVerificationController = async (req, res, next) => {
 
     const statusCode = result.isResubmission ? 200 : 201;
     const message = result.isResubmission
-      ? "Lawyer verification request resubmitted successfully"
-      : "Lawyer verification request submitted successfully";
+      ? "verification.resubmitted"
+      : "verification.submitted";
 
     return successResponse(res, message, result.verification, statusCode);
   } catch (error) {
@@ -29,12 +29,7 @@ export const submitLawyerVerificationController = async (req, res, next) => {
 export const getMyVerificationStatusController = async (req, res, next) => {
   try {
     const result = await getMyVerificationStatusService(req.user.userId);
-    return successResponse(
-      res,
-      "Lawyer verification status retrieved successfully",
-      result,
-      200,
-    );
+    return successResponse(res, "verification.statusRetrieved", result, 200);
   } catch (error) {
     next(error);
   }
@@ -43,12 +38,7 @@ export const getMyVerificationStatusController = async (req, res, next) => {
 export const listLawyerVerificationsController = async (req, res, next) => {
   try {
     const result = await listLawyerVerificationsService(req.query);
-    return successResponse(
-      res,
-      "Lawyer verification requests retrieved successfully",
-      result,
-      200,
-    );
+    return successResponse(res, "verification.listRetrieved", result, 200);
   } catch (error) {
     next(error);
   }
@@ -59,12 +49,7 @@ export const getLawyerVerificationByIdController = async (req, res, next) => {
     const result = await getLawyerVerificationByIdService(
       req.params.verificationId,
     );
-    return successResponse(
-      res,
-      "Lawyer verification request retrieved successfully",
-      result,
-      200,
-    );
+    return successResponse(res, "verification.retrieved", result, 200);
   } catch (error) {
     next(error);
   }
@@ -77,12 +62,7 @@ export const reviewLawyerVerificationController = async (req, res, next) => {
       req.params.verificationId,
       req.body,
     );
-    return successResponse(
-      res,
-      "Lawyer verification request reviewed successfully",
-      result,
-      200,
-    );
+    return successResponse(res, "verification.reviewed", result, 200);
   } catch (error) {
     next(error);
   }

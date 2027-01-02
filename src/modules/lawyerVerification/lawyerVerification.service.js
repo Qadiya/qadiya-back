@@ -63,7 +63,7 @@ const getRequiredFiles = (files) => {
     const fieldFiles = files?.[field];
 
     if (!Array.isArray(fieldFiles) || fieldFiles.length !== 1) {
-      throw new ApiError(400, `Exactly one ${field} file is required`);
+      throw new ApiError(400, `verification.fileRequired.${field}`);
     }
 
     normalized[field] = fieldFiles[0];
@@ -92,7 +92,9 @@ const uploadVerificationFile = async (file, field) => {
     };
   } catch (error) {
     console.error(`Cloudinary upload failed for ${field}:`, error);
-    throw new ApiError(502, `Failed to upload ${field}`);
+    throw new ApiError(502, `verification.uploadFailed.${field}`, null, {
+      cause: error,
+    });
   }
 };
 
@@ -155,11 +157,11 @@ const uploadAllVerificationFiles = async (files) => {
 
 const normalizeSpecializations = (value) => {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new ApiError(400, "At least one specialization is required");
+    throw new ApiError(400, "verification.validation.specializationsMin");
   }
 
   if (value.length > 20) {
-    throw new ApiError(400, "A maximum of 20 specializations is allowed");
+    throw new ApiError(400, "verification.validation.specializationsMax");
   }
 
   const specializations = value.map((item) =>
@@ -171,13 +173,13 @@ const normalizeSpecializations = (value) => {
       (item) => item.length === 0 || item.length > 100,
     )
   ) {
-    throw new ApiError(400, "Invalid specialization value");
+    throw new ApiError(400, "verification.validation.specializationInvalid");
   }
 
   const normalized = specializations.map((item) => item.toLowerCase());
 
   if (new Set(normalized).size !== normalized.length) {
-    throw new ApiError(400, "Duplicate specializations are not allowed");
+    throw new ApiError(400, "verification.validation.specializationsDuplicate");
   }
 
   return specializations;
@@ -238,27 +240,21 @@ export const submitLawyerVerificationService = async (
     },
   });
 
-  if (!user) throw new ApiError(404, "User not found");
-  if (user.role !== "LAWYER") throw new ApiError(403, "Access denied");
+  if (!user) throw new ApiError(404, "auth.userNotFound");
+  if (user.role !== "LAWYER") throw new ApiError(403, "auth.accessDenied");
 
   if (!user.lawyer) {
-    throw new ApiError(
-      409,
-      "Lawyer profile is missing. Please contact support",
-    );
+    throw new ApiError(409, "verification.lawyerProfileMissing");
   }
 
   const existingVerification = user.lawyer.verification;
 
   if (existingVerification?.status === "APPROVED") {
-    throw new ApiError(409, "Lawyer is already verified");
+    throw new ApiError(409, "verification.alreadyVerified");
   }
 
   if (existingVerification?.status === "PENDING") {
-    throw new ApiError(
-      409,
-      "Verification request is already pending review",
-    );
+    throw new ApiError(409, "verification.alreadyPending");
   }
 
   const previousFiles = getPreviousUploadedFiles(existingVerification);
@@ -282,14 +278,11 @@ export const submitLawyerVerificationService = async (
       });
 
       if (current?.status === "APPROVED") {
-        throw new ApiError(409, "Lawyer is already verified");
+        throw new ApiError(409, "verification.alreadyVerified");
       }
 
       if (current?.status === "PENDING") {
-        throw new ApiError(
-          409,
-          "Verification request is already pending review",
-        );
+        throw new ApiError(409, "verification.alreadyPending");
       }
 
       await tx.lawyer.update({
@@ -432,7 +425,7 @@ export const getLawyerVerificationByIdService = async (verificationId) => {
   });
 
   if (!verification) {
-    throw new ApiError(404, "Lawyer verification request not found");
+    throw new ApiError(404, "verification.notFound");
   }
 
   return verification;
@@ -452,7 +445,7 @@ export const reviewLawyerVerificationService = async (
   });
 
   if (!user || user.role !== "ADMIN") {
-    throw new ApiError(403, "Admin profile access required");
+    throw new ApiError(403, "auth.adminAccessRequired");
   }
 
   const nextStatus = payload.status;
@@ -487,13 +480,10 @@ export const reviewLawyerVerificationService = async (
       });
 
       if (!existing) {
-        throw new ApiError(404, "Lawyer verification request not found");
+        throw new ApiError(404, "verification.notFound");
       }
 
-      throw new ApiError(
-        409,
-        "Only pending verification requests can be reviewed",
-      );
+      throw new ApiError(409, "verification.onlyPendingReviewable");
     }
 
     // Verification review intentionally does not modify Lawyer.canPost.

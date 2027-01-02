@@ -7,10 +7,12 @@ import compression from "compression";
 import notFound from "./src/middlewares/notFound.js";
 import { errorHandler } from "./src/middlewares/error_middelware.js";
 import authRoutes from "./src/modules/auth/auth.routes.js";
+import profileRoutes from "./src/modules/profile/profile.routes.js";
 import lawyerVerificationRoutes from "./src/modules/lawyerVerification/lawyerVerification.routes.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./src/config/swagger.js";
 import { languageMiddleware } from "./src/utils/translate.js";
+import { successResponse } from "./src/utils/ApiResponse.js";
 const app = express();
 
 app.use(languageMiddleware);
@@ -34,6 +36,7 @@ app.use(logger);
 
 // api Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/profile", profileRoutes);
 app.use("/api/lawyer-verifications", lawyerVerificationRoutes);
 
 // swagger
@@ -52,10 +55,7 @@ app.get("/api-docs.json", (req, res) => {
 });
 
 app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: res.locals.translate("Welcome to the Qadiya API"),
-  });
+  return successResponse(res, "common.welcome", null, 200);
 });
 
 // Error Handling
